@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechPart AI — Comparateur Intelligent de Pièces Détachées PC</title>
+    <!-- Chargement de Tailwind CSS pour un design moderne et responsive -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Police Inter pour une typographie nette et professionnelle -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Icônes FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            900: '#1e3a8a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Barre de Navigation Supérieure -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col sm:flex-row justify-between items-center py-4 gap-4">
+                <!-- Logo et Titre -->
+                <div class="flex items-center gap-3">
+                    <div class="bg-brand-600 text-white p-2.5 rounded-xl shadow-md shadow-brand-500/20">
+                        <i class="fa-solid fa-microchip text-xl"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h1 class="text-xl font-bold text-slate-900 tracking-tight">TechPart AI</h1>
+                            <span class="bg-brand-100 text-brand-700 text-xs font-semibold px-2.5 py-0.5 rounded-full">v1.2 Portfolio</span>
+                        </div>
+                        <p class="text-xs text-slate-500">Comparateur de pièces détachées & Diagnostic assisté par IA</p>
+                    </div>
+                </div>
+
+                <!-- Boutons d'Action Rapide -->
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button onclick="openModal('diagModal')" class="flex items-center gap-2 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-3.5 py-2 rounded-xl text-sm font-medium transition shadow-sm">
+                        <i class="fa-solid fa-stethoscope text-amber-600"></i>
+                        <span>Diagnostic XPS 15 9530</span>
+                    </button>
+                    <button onclick="openModal('aiModal')" class="flex items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 rounded-xl text-sm font-medium transition shadow-md shadow-brand-600/20">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span>Extraction IA (Annonce)</span>
+                    </button>
+                    <button onclick="exportToCSV()" class="flex items-center gap-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 px-3.5 py-2 rounded-xl text-sm font-medium transition shadow-sm" title="Exporter les résultats filtrés">
+                        <i class="fa-solid fa-file-csv text-emerald-600"></i>
+                        <span class="hidden md:inline">Export CSV</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Bandeau d'alerte contextuel pour le cas d'étude Dell XPS 15 9530 -->
+    <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-brand-900 text-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div class="flex items-start gap-3">
+                <div class="bg-brand-500/20 border border-brand-400/30 p-2 rounded-lg mt-0.5">
+                    <i class="fa-solid fa-laptop-medical text-brand-300 text-lg"></i>
+                </div>
+                <div>
+                    <p class="text-sm font-semibold text-brand-200">Profil Actif : Dell XPS 15 9530 (2023) — Dalle Non-Tactile FHD+ (1920x1200)</p>
+                    <p class="text-xs text-slate-300 mt-0.5">Symptôme détecté : Ombres/lignes intermittentes à chaud. Filtrage optimisé sur le faisceau vidéo eDP et l'assemblage écran complet (Réf. 169WD).</p>
+                </div>
+            </div>
+            <button onclick="openModal('diagModal')" class="text-xs bg-white/10 hover:bg-white/20 border border-white/20 px-3 py-1.5 rounded-lg font-medium whitespace-nowrap transition">
+                Voir l'analyse technique &rarr;
+            </button>
+        </div>
+    </div>
+
+    <!-- Contenu Principal -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-grow w-full">
+        
+        <!-- Indicateurs Clés (KPIs) Dynamiques -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Pièces trouvées</p>
+                    <p id="kpiCount" class="text-2xl font-bold text-slate-900 mt-1">0</p>
+                </div>
+                <div class="w-10 h-10 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center">
+                    <i class="fa-solid fa-list-check"></i>
+                </div>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Meilleur Prix Total</p>
+                    <p id="kpiMinPrice" class="text-2xl font-bold text-emerald-600 mt-1">-- €</p>
+                </div>
+                <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                    <i class="fa-solid fa-tag"></i>
+                </div>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Top Score IA</p>
+                    <p id="kpiTopScore" class="text-2xl font-bold text-brand-600 mt-1">-- / 100</p>
+                </div>
+                <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                    <i class="fa-solid fa-award"></i>
+                </div>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Ratio Pièces OEM</p>
+                    <p id="kpiOemRatio" class="text-2xl font-bold text-slate-900 mt-1">-- %</p>
+                </div>
+                <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Panneau de Filtres et Recherche -->
+        <section class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm mb-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4">
+                <!-- Recherche textuelle -->
+                <div class="lg:col-span-2">
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">Recherche (Réf, nom, vendeur)</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-sm"></i>
+                        <input type="text" id="searchInput" placeholder="Ex: 169WD, eDP, FHD+, batterie..." 
+                            class="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition">
+                    </div>
+                </div>
+
+                <!-- Filtre Modèle PC -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">Modèle d'ordinateur</label>
+                    <select id="modelFilter" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition">
+                        <option value="Dell XPS 15 9530" selected>Dell XPS 15 9530 (2023)</option>
+                        <option value="ALL">Tous les modèles</option>
+                        <option value="MacBook Pro 14 M2">MacBook Pro 14" M2</option>
+                        <option value="Lenovo ThinkPad X1">Lenovo ThinkPad X1 Carbon</option>
+                    </select>
+                </div>
+
+                <!-- Filtre Catégorie -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">Catégorie de pièce</label>
+                    <select id="categoryFilter" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition">
+                        <option value="ALL">Toutes catégories</option>
+                        <option value="Écran & Câbles vidéo" selected>Écran & Câbles vidéo</option>
+                        <option value="Batterie & Alimentation">Batterie & Alimentation</option>
+                        <option value="Refroidissement">Refroidissement</option>
+                        <option value="Stockage & RAM">Stockage & RAM</option>
+                    </select>
+                </div>
+
+                <!-- Filtre Type (OEM vs Compatible) -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">Qualité / Origine</label>
+                    <select id="typeFilter" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition">
+                        <option value="ALL">OEM & Compatible</option>
+                        <option value="OEM">Origine Constructeur (OEM)</option>
+                        <option value="Compatible">Compatible / Générique</option>
+                    </select>
+                </div>
+
+                <!-- Tri -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">Trier par</label>
+                    <select id="sortSelect" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium text-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition">
+                        <option value="score_desc">Meilleur Score IA</option>
+                        <option value="price_asc">Prix Total Croissant</option>
+                        <option value="price_desc">Prix Total Décroissant</option>
+                        <option value="warranty_desc">Garantie la plus longue</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Filtres rapides par difficulté et bouton de réinitialisation -->
+            <div class="flex flex-wrap items-center justify-between gap-3 mt-4 pt-3 border-t border-slate-100">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-semibold text-slate-500 mr-1">Difficulté de montage :</span>
+                    <button onclick="setDifficultyFilter('ALL')" id="diff-ALL" class="diff-btn px-3 py-1 rounded-lg text-xs font-medium bg-slate-800 text-white transition">Toutes</button>
+                    <button onclick="setDifficultyFilter('Facile')" id="diff-Facile" class="diff-btn px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Facile (15 min)</button>
+                    <button onclick="setDifficultyFilter('Intermédiaire')" id="diff-Intermédiaire" class="diff-btn px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Intermédiaire (45 min)</button>
+                    <button onclick="setDifficultyFilter('Complexe')" id="diff-Complexe" class="diff-btn px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Complexe (Expertise)</button>
+                </div>
+                <button onclick="resetFilters()" class="text-xs text-brand-600 hover:text-brand-800 font-medium flex items-center gap-1">
+                    <i class="fa-solid fa-rotate-left"></i> Réinitialiser tous les filtres
+                </button>
+            </div>
+        </section>
+
+        <!-- Zone d'affichage des résultats (Cartes responsives sur mobile + Tableau détaillé sur desktop) -->
+        <div id="resultsContainer" class="space-y-4">
+            <!-- Injecté dynamiquement par JavaScript -->
+        </div>
+
+    </main>
+
+    <!-- Pied de page explicatif (Valorisation CV / Portfolio) -->
+    <footer class="bg-white border-t border-slate-200 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-slate-500">
+            <div>
+                <p class="font-semibold text-slate-700">Projet Démonstrateur — Automatisation & Développement Assisté par IA</p>
+                <p class="mt-0.5">Algorithme de scoring multicritère, structuration de données techniques et simulation d'extraction NLP.</p>
+            </div>
+            <div class="flex items-center gap-4">
+                <span class="inline-flex items-center gap-1.5 bg-slate-100 px-3 py-1.5 rounded-lg text-slate-600 font-medium">
+                    <i class="fa-solid fa-code text-brand-600"></i> Architecture Single-File JS
+                </span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1 : DIAGNOSTIC TECHNIQUE DELL XPS 15 9530 (NON-TACTILE FHD+)    -->
+    <!-- ===================================================================== -->
+    <div id="diagModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200">
+            <div class="p-6 border-b border-slate-100 flex justify-between items-center sticky top-0 bg-white z-10">
+                <div class="flex items-center gap-3">
+                    <div class="bg-amber-100 text-amber-700 p-2 rounded-xl">
+                        <i class="fa-solid fa-stethoscope text-lg"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900">Diagnostic Panne : Dell XPS 15 9530 (2023)</h2>
+                        <p class="text-xs text-slate-500">Configuration : Dalle Non-Tactile FHD+ (1920x1200) 500 nits</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('diagModal')" class="text-slate-400 hover:text-slate-700 p-2 rounded-lg">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-5 text-sm text-slate-700">
+                <div class="bg-amber-50 border border-amber-200 rounded-xl p-4">
+                    <h3 class="font-bold text-amber-900 flex items-center gap-2 mb-1">
+                        <i class="fa-solid fa-triangle-exclamation"></i> Analyse de vos symptômes (Ombres / Lignes à chaud)
+                    </h3>
+                    <p class="text-amber-800 text-xs leading-relaxed">
+                        L'apparition et la disparition d'ombres en forme de lignes lorsque le PC chauffe est le signe caractéristique d'une <strong>dilatation thermique</strong> provoquant un micro-défaut de contact sur le bus vidéo haute vitesse <strong>eDP (Embedded DisplayPort)</strong> ou au niveau des nappes internes de la dalle LCD.
+                    </p>
+                </div>
+
+                <div class="space-y-3">
+                    <h4 class="font-bold text-slate-900">Plan d'action recommandé par ordre de coût :</h4>
+                    
+                    <div class="border border-slate-200 rounded-xl p-4 bg-slate-50">
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="font-bold text-brand-700">Étape 1 : Test & Ré-enfichage du connecteur (0 €)</span>
+                            <span class="text-xs bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-md font-semibold">À faire en premier</span>
+                        </div>
+                        <p class="text-xs text-slate-600">
+                            Ouvrez le capot inférieur (vis Torx T5), débranchez la batterie, puis déconnectez et nettoyez (bombe air sec / alcool isopropylique) le connecteur du câble vidéo eDP situé en haut à droite de la carte mère.
+                        </p>
+                    </div>
+
+                    <div class="border border-slate-200 rounded-xl p-4">
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="font-bold text-slate-900">Étape 2 : Remplacement du câble vidéo eDP seul (~28 € - 45 €)</span>
+                            <span class="text-xs bg-amber-100 text-amber-800 px-2 py-0.5 rounded-md font-semibold">Risque modéré</span>
+                        </div>
+                        <p class="text-xs text-slate-600">
+                            Le câble eDP (30 broches pour version Non-Tactile FHD+) peut être acheté séparément. <strong>Attention :</strong> sur le XPS 15 9530, le câble passe dans la charnière et est collé derrière la dalle. Le démontage demande une grande minutie pour ne pas fissurer l'écran.
+                        </p>
+                    </div>
+
+                    <div class="border border-slate-200 rounded-xl p-4">
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="font-bold text-slate-900">Étape 3 : Assemblage Complet Écran FHD+ Réf. 169WD (~185 € - 260 €)</span>
+                            <span class="text-xs bg-blue-100 text-blue-800 px-2 py-0.5 rounded-md font-semibold">Solution Officielle Dell</span>
+                        </div>
+                        <p class="text-xs text-slate-600">
+                            Dell conçoit cet écran comme un module scellé (<em>Hinge-Up Design</em>). L'assemblage complet (Réf. <strong>169WD</strong> ou <strong>0169WD</strong>) inclut le capot aluminium, la dalle FHD+ non-tactile, les charnières et le câble eDP neuf. Montage simple en 20 minutes (6 vis).
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-4 border-t border-slate-100 bg-slate-50 flex justify-end rounded-b-2xl">
+                <button onclick="closeModal('diagModal')" class="bg-slate-800 hover:bg-slate-900 text-white px-5 py-2 rounded-xl text-sm font-medium transition">
+                    J'ai compris, voir les pièces
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2 : MODULE D'EXTRACTION IA (SIMULATION PARSING D'ANNONCE)       -->
+    <!-- ===================================================================== -->
+    <div id="aiModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200">
+            <div class="p-6 border-b border-slate-100 flex justify-between items-center sticky top-0 bg-white z-10">
+                <div class="flex items-center gap-3">
+                    <div class="bg-brand-100 text-brand-600 p-2 rounded-xl">
+                        <i class="fa-solid fa-wand-magic-sparkles text-lg"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900">Assistant d'Extraction IA (Annonce Brute)</h2>
+                        <p class="text-xs text-slate-500">Collez le texte d'une annonce (eBay, Amazon, AliExpress...) pour l'ajouter au comparateur</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('aiModal')" class="text-slate-400 hover:text-slate-700 p-2 rounded-lg">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-4">
+                <div>
+                    <div class="flex justify-between items-center mb-1.5">
+                        <label class="text-xs font-semibold text-slate-700">Texte brut de l'annonce à analyser :</label>
+                        <button onclick="fillSampleAd()" class="text-xs text-brand-600 hover:underline font-medium">
+                            <i class="fa-solid fa-bolt"></i> Insérer un exemple d'annonce
+                        </button>
+                    </div>
+                    <textarea id="rawAdInput" rows="4" placeholder="Collez ici le titre, le prix, les frais de port et la garantie d'une annonce..."
+                        class="w-full p-3 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition"></textarea>
+                </div>
+
+                <!-- Zone de prévisualisation de l'extraction IA -->
+                <div id="aiPreviewBox" class="hidden bg-brand-50/70 border border-brand-200 rounded-xl p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-brand-800 uppercase tracking-wider flex items-center gap-1.5">
+                            <i class="fa-solid fa-robot"></i> Entités extraites par l'IA
+                        </span>
+                        <span class="text-xs bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-md font-medium">Confiance : 96%</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3 text-xs">
+                        <div>
+                            <span class="text-slate-500 block">Nom de la pièce :</span>
+                            <input type="text" id="extName" class="w-full mt-0.5 px-2.5 py-1.5 bg-white border border-brand-200 rounded-lg font-semibold text-slate-800">
+                        </div>
+                        <div>
+                            <span class="text-slate-500 block">Modèle PC :</span>
+                            <select id="extModel" class="w-full mt-0.5 px-2.5 py-1.5 bg-white border border-brand-200 rounded-lg font-semibold text-slate-800">
+                                <option value="Dell XPS 15 9530">Dell XPS 15 9530</option>
+                                <option value="MacBook Pro 14 M2">MacBook Pro 14 M2</option>
+                                <option value="Lenovo ThinkPad X1">Lenovo ThinkPad X1</option>
+                            </select>
+                        </div>
+                        <div>
+                            <span class="text-slate-500 block">Prix pièce (€) :</span>
+                            <input type="number" id="extPrice" step="0.01" class="w-full mt-0.5 px-2.5 py-1.5 bg-white border border-brand-200 rounded-lg font-semibold text-slate-800">
+                        </div>
+                        <div>
+                            <span class="text-slate-500 block">Livraison (€) :</span>
+                            <input type="number" id="extShipping" step="0.01" class="w-full mt-0.5 px-2.5 py-1.5 bg-white border border-brand-200 rounded-lg font-semibold text-slate-800">
+                        </div>
+                        <div>
+                            <span class="text-slate-500 block">Type (OEM / Compatible) :</span>
+                            <select id="extType" class="w-full mt-0.5 px-2.5 py-1.5 bg-white border border-brand-200 rounded-lg font-semibold text-slate-800">
+                                <option value="OEM">OEM (Origine)</option>
+                                <option value="Compatible">Compatible</option>
+                            </select>
+                        </div>
+                        <div>
+                            <span class="text-slate-500 block">Garantie (Mois) :</span>
+                            <input type="number" id="extWarranty" class="w-full mt-0.5 px-2.5 py-1.5 bg-white border border-brand-200 rounded-lg font-semibold text-slate-800">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-4 border-t border-slate-100 bg-slate-50 flex justify-between items-center rounded-b-2xl">
+                <button onclick="parseAdWithAI()" class="bg-slate-800 hover:bg-slate-900 text-white px-4 py-2 rounded-xl text-sm font-medium transition flex items-center gap-2">
+                    <i class="fa-solid fa-gears"></i> 1. Analyser le texte
+                </button>
+                <button id="addParsedBtn" onclick="addParsedPart()" disabled class="bg-brand-600 disabled:bg-slate-300 hover:bg-brand-700 text-white px-5 py-2 rounded-xl text-sm font-medium transition flex items-center gap-2">
+                    <i class="fa-solid fa-plus"></i> 2. Ajouter au comparateur
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast (Remplace alert() conformément aux bonnes pratiques UX) -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl text-sm font-medium flex items-center gap-2.5 transform translate-y-20 opacity-0 transition-all duration-300 z-50">
+        <i class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span id="toastMessage">Action effectuée</span>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- LOGIQUE JAVASCRIPT (BASE DE DONNÉES, ALGORITHME DE SCORE, FILTRES)    -->
+    <!-- ===================================================================== -->
+    <script>
+        // 1. Base de données réaliste pré-remplie (Focus Dell XPS 15 9530 Non-Tactile FHD+)
+        let partsDatabase = [
+            {
+                id: 1,
+                name: "Assemblage Complet Écran 15.6\" FHD+ Non-Tactile (Réf. 169WD)",
+                sku: "DELL-0169WD-OEM",
+                model: "Dell XPS 15 9530",
+                category: "Écran & Câbles vidéo",
+                type: "OEM",
+                price: 219.00,
+                shipping: 0.00,
+                warrantyMonths: 12,
+                deliveryDays: "2-3 jours",
+                difficulty: "Facile",
+                vendor: "Dell Parts Europe / Impact Computers",
+                notes: "Bloc complet neuf avec capot argent, dalle 500 nits non-tactile, charnières et câble eDP pré-installé. Résout 100% des pannes d'affichage."
+            },
+            {
+                id: 2,
+                name: "Câble Vidéo LCD eDP 30-Pin Non-Tactile (Réf. 0V5K4C / LF-L661P)",
+                sku: "DELL-EDP-NT30",
+                model: "Dell XPS 15 9530",
+                category: "Écran & Câbles vidéo",
+                type: "OEM",
+                price: 34.90,
+                shipping: 4.90,
+                warrantyMonths: 6,
+                deliveryDays: "3-5 jours",
+                difficulty: "Complexe",
+                vendor: "NotebookSpareParts EU",
+                notes: "Câble eDP d'origine pour dalle FHD+ non-tactile uniquement. Nécessite le décollage délicat de la dalle dans le capot."
+            },
+            {
+                id: 3,
+                name: "Câble Nappe Vidéo eDP Compatible XPS 9520 / 9530 Non-Touch",
+                sku: "GEN-EDP-9530",
+                model: "Dell XPS 15 9530",
+                category: "Écran & Câbles vidéo",
+                type: "Compatible",
+                price: 18.50,
+                shipping: 3.50,
+                warrantyMonths: 3,
+                deliveryDays: "7-12 jours",
+                difficulty: "Complexe",
+                vendor: "TechRepair Direct (Import)",
+                notes: "Alternative économique si seul le câble est endommagé. Blindage thermique standard."
+            },
+            {
+                id: 4,
+                name: "Assemblage Écran Reconditionné Grade A+ FHD+ (Réf. 169WD)",
+                sku: "DELL-169WD-REF",
+                model: "Dell XPS 15 9530",
+                category: "Écran & Câbles vidéo",
+                type: "OEM",
+                price: 165.00,
+                shipping: 9.90,
+                warrantyMonths: 6,
+                deliveryDays: "2-4 jours",
+                difficulty: "Facile",
+                vendor: "Reconditionné Pro France",
+                notes: "Pièce d'origine Dell testée sans pixel mort, câble eDP vérifié. Excellent compromis prix/facilité de montage."
+            },
+            {
+                id: 5,
+                name: "Dalle LCD Seule 15.6\" FHD+ 1920x1200 IPS Non-Tactile (Sharp LQ156N1)",
+                sku: "SHARP-LQ156N1",
+                model: "Dell XPS 15 9530",
+                category: "Écran & Câbles vidéo",
+                type: "OEM",
+                price: 112.00,
+                shipping: 6.50,
+                warrantyMonths: 12,
+                deliveryDays: "3-4 jours",
+                difficulty: "Complexe",
+                vendor: "Dalle-Express",
+                notes: "Dalle nue sans câble ni capot. À choisir uniquement si votre câble eDP est intact et la dalle fissurée."
+            },
+            {
+                id: 6,
+                name: "Batterie Origine Dell 86Wh 6-Cellules (Réf. 69KF2)",
+                sku: "DELL-69KF2-OEM",
+                model: "Dell XPS 15 9530",
+                category: "Batterie & Alimentation",
+                type: "OEM",
+                price: 94.00,
+                shipping: 0.00,
+                warrantyMonths: 12,
+                deliveryDays: "48h",
+                difficulty: "Facile",
+                vendor: "Boutique Officielle Dell",
+                notes: "Batterie haute capacité 86Wh certifiée Dell. Remplacement en 10 minutes."
+            },
+            {
+                id: 7,
+                name: "Kit Double Ventilateur CPU + GPU (Réf. 009RK6 / EG50060S1)",
+                sku: "DELL-FAN-9530",
+                model: "Dell XPS 15 9530",
+                category: "Refroidissement",
+                type: "OEM",
+                price: 42.00,
+                shipping: 4.50,
+                warrantyMonths: 12,
+                deliveryDays: "3 jours",
+                difficulty: "Intermédiaire",
+                vendor: "CoolingParts EU",
+                notes: "Recommandé si le PC chauffe excessivement et déclenche les artefacts écran à chaud."
+            },
+            {
+                id: 8,
+                name: "Barrette RAM Crucial 32Go (2x16Go) DDR5 4800MHz SODIMM",
+                sku: "CT2K16G48C40S5",
+                model: "Dell XPS 15 9530",
+                category: "Stockage & RAM",
+                type: "Compatible",
+                price: 89.99,
+                shipping: 0.00,
+                warrantyMonths: 60,
+                deliveryDays: "24h",
+                difficulty: "Facile",
+                vendor: "Amazon Prime",
+                notes: "100% compatible Dell XPS 15 9530. Idéal pour upgrade mémoire."
+            },
+            {
+                id: 9,
+                name: "Assemblage Écran Complet Liquid Retina XDR 14.2\" (A2779)",
+                sku: "APL-MBP14-M2",
+                model: "MacBook Pro 14 M2",
+                category: "Écran & Câbles vidéo",
+                type: "OEM",
+                price: 489.00,
+                shipping: 0.00,
+                warrantyMonths: 12,
+                deliveryDays: "3-5 jours",
+                difficulty: "Intermédiaire",
+                vendor: "MacParts Certified",
+                notes: "Bloc écran complet Mini-LED d'origine."
+            },
+            {
+                id: 10,
+                name: "Câble eDP + Caméra Lenovo ThinkPad X1 Carbon Gen 10/11",
+                sku: "LEN-5C11C125",
+                model: "Lenovo ThinkPad X1",
+                category: "Écran & Câbles vidéo",
+                type: "OEM",
+                price: 38.00,
+                shipping: 5.00,
+                warrantyMonths: 12,
+                deliveryDays: "4 jours",
+                difficulty: "Intermédiaire",
+                vendor: "Lenovo Encompass EU",
+                notes: "Faisceau vidéo haute durabilité."
+            }
+        ];
+
+        // État courant des filtres
+        let currentDifficulty = 'ALL';
+
+        // 2. Algorithme de calcul du Score Qualité/Prix & Fiabilité (sur 100)
+        // Pondération : Prix compétitif (45%), Statut OEM vs Compatible (30%), Durée de garantie (25%)
+        function calculateReliabilityScore(part, categoryItems) {
+            const totalPrice = part.price + part.shipping;
+            
+            // Calcul du prix relatif dans sa catégorie
+            const prices = categoryItems.map(i => i.price + i.shipping);
+            const minP = Math.min(...prices);
+            const maxP = Math.max(...prices);
+            
+            let priceScore = 85;
+            if (maxP > minP) {
+                // Plus le prix est proche du minimum, plus le score est élevé (entre 45 et 100)
+                priceScore = 100 - ((totalPrice - minP) / (maxP - minP)) * 55;
+            }
+
+            // Bonus OEM (pièce d'origine constructeur très importante sur un Dell XPS)
+            const oemScore = part.type === 'OEM' ? 100 : 55;
+
+            // Score Garantie (plafonné à 24 mois pour le calcul)
+            const warrantyScore = Math.min((part.warrantyMonths / 12) * 85, 100);
+
+            // Bonus facilité de montage
+            const diffBonus = part.difficulty === 'Facile' ? 5 : (part.difficulty === 'Intermédiaire' ? 0 : -5);
+
+            const rawScore = (priceScore * 0.45) + (oemScore * 0.30) + (warrantyScore * 0.25) + diffBonus;
+            return Math.min(Math.max(Math.round(rawScore), 10), 99);
+        }
+
+        // 3. Filtrage, tri et rendu de l'interface
+        function renderParts() {
+            const searchQuery = document.getElementById('searchInput').value.toLowerCase().trim();
+            const modelVal = document.getElementById('modelFilter').value;
+            const categoryVal = document.getElementById('categoryFilter').value;
+            const typeVal = document.getElementById('typeFilter').value;
+            const sortVal = document.getElementById('sortSelect').value;
+
+            // Filtrage
+            let filtered = partsDatabase.filter(part => {
+                const matchSearch = !searchQuery || 
+                    part.name.toLowerCase().includes(searchQuery) ||
+                    part.sku.toLowerCase().includes(searchQuery) ||
+                    part.vendor.toLowerCase().includes(searchQuery) ||
+                    part.notes.toLowerCase().includes(searchQuery);
+                const matchModel = modelVal === 'ALL' || part.model === modelVal;
+                const matchCat = categoryVal === 'ALL' || part.category === categoryVal;
+                const matchType = typeVal === 'ALL' || part.type === typeVal;
+                const matchDiff = currentDifficulty === 'ALL' || part.difficulty === currentDifficulty;
+
+                return matchSearch && matchModel && matchCat && matchType && matchDiff;
+            });
+
+            // Calcul des scores dynamiques
+            filtered = filtered.map(part => {
+                const sameCatItems = filtered.filter(i => i.category === part.category);
+                return {
+                    ...part,
+                    totalPrice: part.price + part.shipping,
+                    score: calculateReliabilityScore(part, sameCatItems.length ? sameCatItems : filtered)
+                };
+            });
+
+            // Tri
+            filtered.sort((a, b) => {
+                if (sortVal === 'score_desc') return b.score - a.score;
+                if (sortVal === 'price_asc') return a.totalPrice - b.totalPrice;
+                if (sortVal === 'price_desc') return b.totalPrice - a.totalPrice;
+                if (sortVal === 'warranty_desc') return b.warrantyMonths - a.warrantyMonths;
+                return 0;
+            });
+
+            updateKPIs(filtered);
+
+            const container = document.getElementById('resultsContainer');
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl border border-slate-200 p-12 text-center">
+                        <div class="w-14 h-14 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mx-auto mb-3">
+                            <i class="fa-solid fa-filter-circle-xmark text-2xl"></i>
+                        </div>
+                        <h3 class="text-base font-bold text-slate-800">Aucune pièce ne correspond à vos critères</h3>
+                        <p class="text-sm text-slate-500 mt-1">Essayez d'élargir vos filtres ou d'ajouter une nouvelle pièce via l'Extraction IA.</p>
+                        <button onclick="resetFilters()" class="mt-4 bg-brand-600 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-brand-700 transition">
+                            Afficher toutes les pièces
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            // Génération des cartes comparatives
+            container.innerHTML = filtered.map((part, index) => {
+                const isTopChoice = index === 0 && sortVal === 'score_desc';
+                const scoreColor = part.score >= 80 ? 'text-emerald-700 bg-emerald-50 border-emerald-200' : 
+                                   part.score >= 65 ? 'text-brand-700 bg-brand-50 border-brand-200' : 
+                                   'text-amber-700 bg-amber-50 border-amber-200';
+                
+                const diffBadge = part.difficulty === 'Facile' ? 'bg-emerald-100 text-emerald-800' :
+                                  part.difficulty === 'Intermédiaire' ? 'bg-amber-100 text-amber-800' :
+                                  'bg-rose-100 text-rose-800';
+
+                return `
+                <div class="bg-white rounded-2xl border ${isTopChoice ? 'border-brand-400 ring-2 ring-brand-500/10' : 'border-slate-200'} p-5 shadow-sm hover:shadow-md transition relative overflow-hidden">
+                    ${isTopChoice ? `
+                        <div class="bg-brand-600 text-white text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-bl-xl absolute top-0 right-0 flex items-center gap-1.5">
+                            <i class="fa-solid fa-star text-amber-300"></i> Recommandation IA #1
+                        </div>
+                    ` : ''}
+
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+                        <!-- Informations Principales -->
+                        <div class="space-y-2 flex-grow pr-4">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-md ${part.type === 'OEM' ? 'bg-slate-900 text-white' : 'bg-slate-200 text-slate-700'}">
+                                    ${part.type === 'OEM' ? '✓ OEM Constructeur' : 'Compatible'}
+                                </span>
+                                <span class="text-xs font-medium text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-md">
+                                    ${part.model}
+                                </span>
+                                <span class="text-xs font-mono text-slate-500">Réf: ${part.sku}</span>
+                            </div>
+
+                            <h3 class="text-base sm:text-lg font-bold text-slate-900 leading-snug">${part.name}</h3>
+                            
+                            <p class="text-xs text-slate-600 leading-relaxed max-w-3xl">${part.notes}</p>
+
+                            <div class="flex flex-wrap items-center gap-4 pt-1 text-xs text-slate-500">
+                                <span class="flex items-center gap-1.5">
+                                    <i class="fa-solid fa-store text-slate-400"></i> <strong>${part.vendor}</strong>
+                                </span>
+                                <span class="flex items-center gap-1.5">
+                                    <i class="fa-solid fa-shield-check text-emerald-600"></i> Garantie : <strong>${part.warrantyMonths} mois</strong>
+                                </span>
+                                <span class="flex items-center gap-1.5">
+                                    <i class="fa-solid fa-truck-fast text-brand-500"></i> Délai : <strong>${part.deliveryDays}</strong>
+                                </span>
+                                <span class="px-2 py-0.5 rounded-md font-medium ${diffBadge}">
+                                    Montage : ${part.difficulty}
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Bloc Prix & Score IA -->
+                        <div class="flex flex-row lg:flex-col items-center lg:items-end justify-between border-t lg:border-t-0 lg:border-l border-slate-100 pt-4 lg:pt-0 lg:pl-6 gap-4 min-w-[210px]">
+                            <!-- Score IA -->
+                            <div class="flex items-center gap-2 border px-3 py-1.5 rounded-xl ${scoreColor}">
+                                <div class="text-right">
+                                    <span class="block text-[10px] uppercase font-bold opacity-80">Score Fiabilité</span>
+                                    <span class="text-sm font-extrabold">${part.score} / 100</span>
+                                </div>
+                                <i class="fa-solid fa-chart-line text-lg"></i>
+                            </div>
+
+                            <!-- Prix Total -->
+                            <div class="text-right">
+                                <div class="text-2xl font-extrabold text-slate-900">${part.totalPrice.toFixed(2)} €</div>
+                                <div class="text-[11px] text-slate-500">
+                                    ${part.price.toFixed(2)} € + ${part.shipping === 0 ? '<span class="text-emerald-600 font-semibold">Livraison gratuite</span>' : part.shipping.toFixed(2) + ' € port'}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        // 4. Mise à jour des KPIs en haut de page
+        function updateKPIs(items) {
+            document.getElementById('kpiCount').textContent = items.length;
+            
+            if (items.length === 0) {
+                document.getElementById('kpiMinPrice').textContent = '-- €';
+                document.getElementById('kpiTopScore').textContent = '-- / 100';
+                document.getElementById('kpiOemRatio').textContent = '-- %';
+                return;
+            }
+
+            const minPrice = Math.min(...items.map(i => i.totalPrice));
+            const maxScore = Math.max(...items.map(i => i.score));
+            const oemCount = items.filter(i => i.type === 'OEM').length;
+            const oemPercent = Math.round((oemCount / items.length) * 100);
+
+            document.getElementById('kpiMinPrice').textContent = minPrice.toFixed(2) + ' €';
+            document.getElementById('kpiTopScore').textContent = maxScore + ' / 100';
+            document.getElementById('kpiOemRatio').textContent = oemPercent + ' %';
+        }
+
+        // 5. Gestion des filtres
+        function setDifficultyFilter(diff) {
+            currentDifficulty = diff;
+            document.querySelectorAll('.diff-btn').forEach(btn => {
+                btn.className = 'diff-btn px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+            });
+            const activeBtn = document.getElementById('diff-' + diff);
+            if (activeBtn) {
+                activeBtn.className = 'diff-btn px-3 py-1 rounded-lg text-xs font-medium bg-slate-800 text-white transition';
+            }
+            renderParts();
+        }
+
+        function resetFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('modelFilter').value = 'ALL';
+            document.getElementById('categoryFilter').value = 'ALL';
+            document.getElementById('typeFilter').value = 'ALL';
+            document.getElementById('sortSelect').value = 'score_desc';
+            setDifficultyFilter('ALL');
+            showToast('Tous les filtres ont été réinitialisés');
+        }
+
+        // 6. Simulateur d'Extraction IA (Analyse d'annonce brute via Regex/NLP léger)
+        function fillSampleAd() {
+            document.getElementById('rawAdInput').value = 
+                "Dalle écran complète d'origine Dell OEM XPS 15 9530 15.6 FHD+ 169WD - Neuf sous blister - Prix: 199,90 € + 5,90 € livraison rapide - Garantie 12 mois - Vendeur: EuroParts Pro";
+        }
+
+        function parseAdWithAI() {
+            const raw = document.getElementById('rawAdInput').value.trim();
+            if (!raw) {
+                showToast('Veuillez coller le texte d\'une annonce d\'abord.');
+                return;
+            }
+
+            // Extraction intelligente des motifs (Prix, Livraison, Garantie, OEM vs Compatible)
+            const priceMatches = raw.match(/(\d+[.,]\d{2})\s*€/g);
+            let extractedPrice = 49.90;
+            let extractedShipping = 0.00;
+
+            if (priceMatches && priceMatches.length >= 1) {
+                extractedPrice = parseFloat(priceMatches[0].replace('€', '').replace(',', '.').trim());
+            }
+            if (priceMatches && priceMatches.length >= 2) {
+                extractedShipping = parseFloat(priceMatches[1].replace('€', '').replace(',', '.').trim());
+            }
+
+            const warrantyMatch = raw.match(/garantie\s*(\d+)\s*mois/i);
+            const extractedWarranty = warrantyMatch ? parseInt(warrantyMatch[1], 10) : 6;
+
+            const isOEM = /oem|origine|original|dell|169wd/i.test(raw);
+            
+            // Titre nettoyé (première ligne ou 65 premiers caractères)
+            const cleanTitle = raw.split('-')[0].trim().substring(0, 70);
+
+            document.getElementById('extName').value = cleanTitle || "Pièce détachée analysée par IA";
+            document.getElementById('extPrice').value = extractedPrice.toFixed(2);
+            document.getElementById('extShipping').value = extractedShipping.toFixed(2);
+            document.getElementById('extType').value = isOEM ? 'OEM' : 'Compatible';
+            document.getElementById('extWarranty').value = extractedWarranty;
+
+            document.getElementById('aiPreviewBox').classList.remove('hidden');
+            document.getElementById('addParsedBtn').disabled = false;
+            showToast('Annonce analysée et structurée avec succès !');
+        }
+
+        function addParsedPart() {
+            const newPart = {
+                id: Date.now(),
+                name: document.getElementById('extName').value,
+                sku: "AI-EXT-" + Math.floor(1000 + Math.random() * 9000),
+                model: document.getElementById('extModel').value,
+                category: "Écran & Câbles vidéo",
+                type: document.getElementById('extType').value,
+                price: parseFloat(document.getElementById('extPrice').value) || 0,
+                shipping: parseFloat(document.getElementById('extShipping').value) || 0,
+                warrantyMonths: parseInt(document.getElementById('extWarranty').value, 10) || 6,
+                deliveryDays: "2-4 jours",
+                difficulty: "Facile",
+                vendor: "Import IA (Annonce Web)",
+                notes: "Pièce extraite automatiquement depuis une annonce externe via le module NLP."
+            };
+
+            partsDatabase.unshift(newPart);
+            closeModal('aiModal');
+            document.getElementById('rawAdInput').value = '';
+            document.getElementById('aiPreviewBox').classList.add('hidden');
+            document.getElementById('addParsedBtn').disabled = true;
+            
+            renderParts();
+            showToast('Pièce ajoutée au comparateur et classée par Score IA !');
+        }
+
+        // 7. Export CSV des données
+        function exportToCSV() {
+            const headers = ["Modèle PC", "Nom Pièce", "Référence", "Type", "Prix (€)", "Livraison (€)", "Garantie (Mois)", "Difficulté", "Vendeur"];
+            const rows = partsDatabase.map(p => [
+                `"${p.model}"`,
+                `"${p.name.replace(/"/g, '""')}"`,
+                `"${p.sku}"`,
+                `"${p.type}"`,
+                p.price.toFixed(2),
+                p.shipping.toFixed(2),
+                p.warrantyMonths,
+                `"${p.difficulty}"`,
+                `"${p.vendor}"`
+            ]);
+
+            const csvContent = "data:text/csv;charset=utf-8,\uFEFF" 
+                + headers.join(";") + "\n" 
+                + rows.map(e => e.join(";")).join("\n");
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "comparatif_pieces_dell_xps_9530.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast('Fichier CSV téléchargé !');
+        }
+
+        // 8. Utilitaires Modals & Toast
+        function openModal(id) {
+            document.getElementById(id).classList.remove('hidden');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3200);
+        }
+
+        // Écouteurs d'événements en temps réel
+        document.getElementById('searchInput').addEventListener('input', renderParts);
+        document.getElementById('modelFilter').addEventListener('change', renderParts);
+        document.getElementById('categoryFilter').addEventListener('change', renderParts);
+        document.getElementById('typeFilter').addEventListener('change', renderParts);
+        document.getElementById('sortSelect').addEventListener('change', renderParts);
+
+        // Initialisation au chargement de la page
+        window.onload = function() {
+            renderParts();
+        };
+    </script>
+</body>
+</html>
